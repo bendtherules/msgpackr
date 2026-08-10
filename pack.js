@@ -253,6 +253,20 @@ export class Packr extends Unpackr {
 				target = makeRoom(position);
 
 			var type = typeof value;
+			if (type === 'symbol') {
+				var symbolMode = (typeof globalThis !== 'undefined' && globalThis.__debugduo_msgpackr_symbol_mode__) || 'drop';
+				if (symbolMode === 'marker') {
+					value = '__debugduo_symbol__';
+					type = 'string';
+				} else if (symbolMode === 'null') {
+					value = null;
+					type = 'object';
+				} else {
+					// 'drop' (default): encode as undefined so the key is effectively omitted
+					value = undefined;
+					type = 'undefined';
+				}
+			}
 			var length;
 			if (type === 'string') {
 				let strLength = value.length;
