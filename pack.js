@@ -256,9 +256,28 @@ export class Packr extends Unpackr {
 			if (type === 'symbol') {
 				var symbolMode = (typeof globalThis !== 'undefined' && globalThis.__debugduo_msgpackr_symbol_mode__) || 'drop';
 				if (symbolMode === 'marker') {
-					value = '__debugduo_symbol__';
+					// The description carries the only identifying information a
+					// symbol has; without it every symbol decodes to the same
+					// string. `Symbol()` has no description, so it stays bare.
+					value = '__debugduo_symbol__' + (value.description ? ':' + value.description : '');
 					type = 'string';
 				} else if (symbolMode === 'null') {
+					value = null;
+					type = 'object';
+				} else {
+					// 'drop' (default): encode as undefined so the key is effectively omitted
+					value = undefined;
+					type = 'undefined';
+				}
+			} else if (type === 'function') {
+				var functionMode = (typeof globalThis !== 'undefined' && globalThis.__debugduo_msgpackr_function_mode__) || 'drop';
+				if (functionMode === 'marker') {
+					// Same shape as the symbol marker: a fixed prefix plus the
+					// function name, which is the only part worth keeping.
+					// Anonymous functions carry no name, so they stay bare.
+					value = '__debugduo_function__' + (value.name ? ':' + value.name : '');
+					type = 'string';
+				} else if (functionMode === 'null') {
 					value = null;
 					type = 'object';
 				} else {
